@@ -1,5 +1,6 @@
 """Static acceptance checks for the Stream B App boundary."""
 
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -8,12 +9,19 @@ FEATURE = ROOT / "openswarm-app/frontend/src/features/deal-assurance"
 
 def test_fixture_first_surface_and_backend_routes_exist() -> None:
     fixtures = (FEATURE / "fixtures.ts").read_text(encoding="utf-8")
-    assert "contracts/v1/examples/acme-analyzed.json" in fixtures
-    assert "contracts/v1/examples/acme-verified.json" in fixtures
+    assert "./fixtures/acme-analyzed.json" in fixtures
+    assert "./fixtures/acme-verified.json" in fixtures
 
     api = (FEATURE / "api.ts").read_text(encoding="utf-8")
     for route in ("/analyze", "/frontier", "/approve", "/verify", "/reset", "/runs/"):
         assert route in api
+
+
+def test_packaged_fixtures_match_canonical_contract_examples() -> None:
+    for name in ("acme-analyzed.json", "acme-verified.json"):
+        canonical = json.loads((ROOT / "contracts/v1/examples" / name).read_text(encoding="utf-8"))
+        packaged = json.loads((FEATURE / "fixtures" / name).read_text(encoding="utf-8"))
+        assert packaged == canonical
 
 
 def test_agent_bridge_exposes_only_safe_controls() -> None:

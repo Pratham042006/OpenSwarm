@@ -1,0 +1,208 @@
+{
+  "contract_version": "1.0",
+  "run_id": "run_acme_002",
+  "scenario_id": "acme-v1",
+  "phase": "verification_failed",
+  "request": {
+    "request_id": "request_acme_001",
+    "customer_id": "customer_acme",
+    "proposal_artifact_id": "proposal_acme_draft",
+    "proposal_text": "Offer Acme production SSO, a 99.99% production uptime SLA, all processing exclusively in the EU, production go-live on September 1, 2026, and no implementation fee.",
+    "received_at": "2026-07-21T09:00:00+05:30",
+    "target_date": "2026-09-01"
+  },
+  "proposal": {
+    "raw_text": "Offer Acme production SSO, a 99.99% production uptime SLA, all processing exclusively in the EU, production go-live on September 1, 2026, and no implementation fee.",
+    "terms": [
+      { "term_id": "term_sso", "kind": "feature", "subject": "production SSO", "operator": "eq", "value": "available", "unit": null, "effective_at": "2026-09-01", "scope": "Acme production", "source_span": "production SSO" },
+      { "term_id": "term_sla", "kind": "sla", "subject": "monthly production uptime", "operator": "gte", "value": 9999, "unit": "basis_points", "effective_at": "2026-09-01", "scope": "Acme production", "source_span": "99.99% production uptime SLA" },
+      { "term_id": "term_residency", "kind": "residency", "subject": "processing geography", "operator": "eq", "value": "EU_ONLY", "unit": null, "effective_at": "2026-09-01", "scope": "all processing", "source_span": "all processing exclusively in the EU" },
+      { "term_id": "term_launch", "kind": "launch", "subject": "production go-live", "operator": "eq", "value": "2026-09-01", "unit": "date", "effective_at": "2026-09-01", "scope": "Acme production", "source_span": "production go-live on September 1, 2026" },
+      { "term_id": "term_fee", "kind": "fee", "subject": "implementation fee", "operator": "eq", "value": 0, "unit": "USD", "effective_at": null, "scope": "Acme implementation", "source_span": "no implementation fee" }
+    ]
+  },
+  "agents": [
+    { "agent_id": "agent_product", "domain": "product", "status": "completed", "assigned_term_ids": ["term_sso", "term_launch"], "finding_ids": ["finding_product_sso"], "error_id": null },
+    { "agent_id": "agent_reliability_security", "domain": "reliability_security", "status": "completed", "assigned_term_ids": ["term_sla", "term_residency"], "finding_ids": ["finding_reliability_sla", "finding_security_residency"], "error_id": null },
+    { "agent_id": "agent_commercial_legal", "domain": "commercial_legal", "status": "completed", "assigned_term_ids": ["term_sla"], "finding_ids": ["finding_legal_sla"], "error_id": null },
+    { "agent_id": "agent_delivery_finance", "domain": "delivery_finance", "status": "completed", "assigned_term_ids": ["term_launch", "term_fee"], "finding_ids": ["finding_delivery_launch", "finding_finance_fee"], "error_id": null }
+  ],
+  "findings": [
+    {
+      "finding_id": "finding_product_sso",
+      "agent_id": "agent_product",
+      "term_id": "term_sso",
+      "verdict": "conditional",
+      "summary": "September access must be a capped beta.",
+      "basis": "explicit",
+      "rule_ids": ["RULE_FEATURE_GA", "RULE_BETA_LABEL"],
+      "evidence": [{ "artifact_id": "product_roadmap_sso", "locator": "paragraph 1", "excerpt": "Enterprise SSO is available to a capped beta cohort on September 1, 2026.", "artifact_digest": "58411734f2cc4211be1e2d076cf2f5a80b50be262d4619a703f81d7efe1bbbe2" }],
+      "searched_artifact_ids": ["product_roadmap_sso"],
+      "missing_evidence": [],
+      "severity": "critical",
+      "required_change": "Label September access as beta.",
+      "approval_owner": "Product",
+      "valid_as_of": "2026-07-15"
+    },
+    {
+      "finding_id": "finding_reliability_sla",
+      "agent_id": "agent_reliability_security",
+      "term_id": "term_sla",
+      "verdict": "block",
+      "summary": "99.99% starts with the dedicated tier on October 1.",
+      "basis": "explicit",
+      "rule_ids": ["RULE_SLA_TIER", "RULE_SLA_EFFECTIVE_DATE"],
+      "evidence": [{ "artifact_id": "reliability_policy", "locator": "paragraph 1", "excerpt": "The dedicated tier is operational from October 1, 2026", "artifact_digest": "810e0823787d02a94fc540f290a8a9590a29a04f0fda42afc23ed953b582a478" }],
+      "searched_artifact_ids": ["reliability_policy"],
+      "missing_evidence": [],
+      "severity": "critical",
+      "required_change": "Begin 99.99% on October 1.",
+      "approval_owner": "Reliability",
+      "valid_as_of": "2026-07-12"
+    },
+    {
+      "finding_id": "finding_security_residency",
+      "agent_id": "agent_reliability_security",
+      "term_id": "term_residency",
+      "verdict": "block",
+      "summary": "EU-only begins October 1; disclose US telemetry during pilot.",
+      "basis": "explicit",
+      "rule_ids": ["RULE_RESIDENCY"],
+      "evidence": [{ "artifact_id": "residency_architecture", "locator": "paragraph 1", "excerpt": "Full EU-only processing is supported from October 1, 2026.", "artifact_digest": "6fe27dbc5769c838a593b3165196f9776349aec71c21fca2947f25e824db918f" }],
+      "searched_artifact_ids": ["residency_architecture"],
+      "missing_evidence": [],
+      "severity": "critical",
+      "required_change": "Disclose pilot telemetry exception and begin EU-only on October 1.",
+      "approval_owner": "Security",
+      "valid_as_of": "2026-07-16"
+    },
+    {
+      "finding_id": "finding_legal_sla",
+      "agent_id": "agent_commercial_legal",
+      "term_id": "term_sla",
+      "verdict": "conditional",
+      "summary": "Non-standard SLA requires an addendum and Reliability approval.",
+      "basis": "explicit",
+      "rule_ids": ["RULE_APPROVAL_COMPLETENESS"],
+      "evidence": [{ "artifact_id": "commercial_terms_policy", "locator": "paragraph 1", "excerpt": "A service level above 99.9% requires a non-standard SLA addendum and Reliability approval.", "artifact_digest": "e7cd79c7b576c33905b2a080842ce2f338c6488cbc6684cefadb1f8735a195c0" }],
+      "searched_artifact_ids": ["commercial_terms_policy"],
+      "missing_evidence": [],
+      "severity": "high",
+      "required_change": "Use the addendum and obtain Reliability approval.",
+      "approval_owner": "Deal Desk",
+      "valid_as_of": "2026-07-17"
+    },
+    {
+      "finding_id": "finding_delivery_launch",
+      "agent_id": "agent_delivery_finance",
+      "term_id": "term_launch",
+      "verdict": "block",
+      "summary": "September capacity supports pilot only.",
+      "basis": "explicit",
+      "rule_ids": ["RULE_DELIVERY_SLOT"],
+      "evidence": [{ "artifact_id": "delivery_capacity", "locator": "/production/next_standard_slot", "excerpt": "\"next_standard_slot\": \"2026-10-01\"", "artifact_digest": "e437bf1b734b2806ea33f4b1caefe726b3d2b782f18cdf5d54a2e17a90bea4a2" }],
+      "searched_artifact_ids": ["delivery_capacity"],
+      "missing_evidence": [],
+      "severity": "critical",
+      "required_change": "Pilot September 1 and produce October 1.",
+      "approval_owner": "Delivery",
+      "valid_as_of": "2026-07-17"
+    },
+    {
+      "finding_id": "finding_finance_fee",
+      "agent_id": "agent_delivery_finance",
+      "term_id": "term_fee",
+      "verdict": "conditional",
+      "summary": "Expedited production requires a $60,000 customer fee.",
+      "basis": "rule",
+      "rule_ids": ["RULE_SERVICE_MARGIN"],
+      "evidence": [{ "artifact_id": "services_economics", "locator": "/expedited_delivery_cost", "excerpt": "\"expedited_delivery_cost\": 42000", "artifact_digest": "463607af729414812d66169b20d8c94e6e46fb268ffd74f556886e11f478bf88" }],
+      "searched_artifact_ids": ["services_economics"],
+      "missing_evidence": [],
+      "severity": "high",
+      "required_change": "Charge $60,000 for the accelerated package.",
+      "approval_owner": "Deal Desk",
+      "valid_as_of": "2026-07-17"
+    }
+  ],
+  "priority_locks": [
+    { "term_id": "term_sla", "mode": "hard", "required_value": 9999 }
+  ],
+  "conflict_core": {
+    "term_ids": ["term_launch", "term_sla", "term_residency"],
+    "rule_ids": ["RULE_SLA_EFFECTIVE_DATE", "RULE_RESIDENCY", "RULE_DELIVERY_SLOT"],
+    "summary": "September production cannot support both 99.99% and EU-only processing.",
+    "minimum_relaxations": ["Use a September beta and October production."]
+  },
+  "packages": [
+    {
+      "package_id": "pkg_accelerated",
+      "name": "Accelerated pilot and premium production",
+      "description": "September beta pilot followed by dedicated October production.",
+      "term_resolutions": [
+        { "term_id": "term_sso", "disposition": "modified", "committed_value": "capped beta pilot", "effective_at": "2026-09-01", "explanation": "September access is explicitly beta.", "source_finding_ids": ["finding_product_sso"] },
+        { "term_id": "term_sla", "disposition": "deferred", "committed_value": 9999, "effective_at": "2026-10-01", "explanation": "99.99% begins with dedicated production.", "source_finding_ids": ["finding_reliability_sla", "finding_legal_sla"] },
+        { "term_id": "term_residency", "disposition": "deferred", "committed_value": "EU_ONLY", "effective_at": "2026-10-01", "explanation": "Pilot discloses US telemetry; production is EU-only.", "source_finding_ids": ["finding_security_residency"] },
+        { "term_id": "term_launch", "disposition": "modified", "committed_value": "pilot 2026-09-01; production 2026-10-01", "effective_at": "2026-09-01", "explanation": "Separates pilot from production.", "source_finding_ids": ["finding_delivery_launch"] },
+        { "term_id": "term_fee", "disposition": "modified", "committed_value": 60000, "effective_at": null, "explanation": "Calculated from expedited delivery cost and margin floor.", "source_finding_ids": ["finding_finance_fee"] }
+      ],
+      "required_approval_roles": ["Deal Desk", "Reliability"],
+      "economics": { "currency": "USD", "customer_fee": 60000, "delivery_cost": 42000, "margin_bps": 3000 },
+      "obligation_previews": [
+        { "title": "Provision dedicated production tier", "owner_role": "Reliability", "deadline": "2026-09-24", "acceptance_check": "Dedicated tier passes readiness review.", "source_term_ids": ["term_sla", "term_launch"] },
+        { "title": "Publish accurate residency wording", "owner_role": "Security", "deadline": "2026-08-25", "acceptance_check": "Pilot wording discloses US telemetry.", "source_term_ids": ["term_residency"] }
+      ],
+      "policy_check_ids": ["RULE_BETA_LABEL", "RULE_SLA_TIER", "RULE_SLA_EFFECTIVE_DATE", "RULE_RESIDENCY", "RULE_SERVICE_MARGIN"],
+      "objective_vector": { "production_delay_days": 30, "customer_fee": 60000, "sla_bps": 9999 },
+      "package_digest": "8ba71be56e629d21dbc580191a2a383a4bb70b1dbe1f86ef31b4c29abac8302a",
+      "eligible": true,
+      "ineligibility_reasons": []
+    }
+  ],
+  "selected_package_id": "pkg_accelerated",
+  "approvals": [
+    { "approval_id": "approval_deal_desk", "package_id": "pkg_accelerated", "package_digest": "8ba71be56e629d21dbc580191a2a383a4bb70b1dbe1f86ef31b4c29abac8302a", "role": "Deal Desk", "actor": "Demo Deal Desk", "decision": "approved", "decided_at": "2026-07-21T10:00:00+05:30", "note": "Approved for the Acme demo." },
+    { "approval_id": "approval_reliability", "package_id": "pkg_accelerated", "package_digest": "8ba71be56e629d21dbc580191a2a383a4bb70b1dbe1f86ef31b4c29abac8302a", "role": "Reliability", "actor": "Demo Reliability", "decision": "approved", "decided_at": "2026-07-21T10:01:00+05:30", "note": "Dedicated tier commitment approved from October 1." }
+  ],
+  "manifest": {
+    "manifest_id": "manifest_acme_001",
+    "package_id": "pkg_accelerated",
+    "package_digest": "8ba71be56e629d21dbc580191a2a383a4bb70b1dbe1f86ef31b4c29abac8302a",
+    "obligations": [
+      { "obligation_id": "obligation_pilot", "package_id": "pkg_accelerated", "title": "Configure capped beta pilot", "owner_role": "Delivery", "deadline": "2026-08-28", "acceptance_check": "Pilot is labeled beta and capped at 20 users.", "source_term_ids": ["term_sso", "term_launch"], "source_finding_ids": ["finding_product_sso", "finding_delivery_launch"], "target_system": "simulated_project_tracker", "status": "open" },
+      { "obligation_id": "obligation_dedicated_tier", "package_id": "pkg_accelerated", "title": "Provision dedicated production tier", "owner_role": "Reliability", "deadline": "2026-09-24", "acceptance_check": "Dedicated tier passes readiness review before October 1.", "source_term_ids": ["term_sla"], "source_finding_ids": ["finding_reliability_sla", "finding_legal_sla"], "target_system": "simulated_project_tracker", "status": "open" },
+      { "obligation_id": "obligation_residency_wording", "package_id": "pkg_accelerated", "title": "Publish accurate residency wording", "owner_role": "Security", "deadline": "2026-08-25", "acceptance_check": "Pilot wording discloses US telemetry and October EU-only date.", "source_term_ids": ["term_residency"], "source_finding_ids": ["finding_security_residency"], "target_system": "simulated_contract_system", "status": "blocked" }
+    ]
+  },
+  "actions": [
+    { "action_id": "action_prepare_proposal", "kind": "prepare_proposal", "target_artifact_id": "proposal_acme_final", "status": "blocked", "before_digest": "4d4604be7595598cc897e4cc9706385df6b785a7d7e09fa842b9233c1b5df2db", "after_digest": null, "package_id": "pkg_accelerated", "source_term_ids": ["term_sso", "term_sla", "term_residency", "term_launch", "term_fee"], "approval_ids": ["approval_deal_desk", "approval_reliability"] }
+  ],
+  "verification": {
+    "status": "failed",
+    "package_digest_checked": true,
+    "checks": [
+      { "check_id": "check_approval_digest", "rule_id": "RULE_APPROVAL_DIGEST", "subject_ref": "pkg_accelerated", "status": "pass", "message": "Both approvals match the selected package digest.", "artifact_id": null, "locator": null },
+      { "check_id": "check_sla_regression", "rule_id": "RULE_FORBIDDEN_PROPAGATION", "subject_ref": "term_sla", "status": "fail", "message": "The proposal reintroduced 99.99% beginning September 1.", "artifact_id": "proposal_acme_final", "locator": "/sections/1/text" },
+      { "check_id": "check_residency_regression", "rule_id": "RULE_FORBIDDEN_PROPAGATION", "subject_ref": "term_residency", "status": "fail", "message": "The proposal falsely claims all telemetry remains exclusively in the EU.", "artifact_id": "proposal_acme_final", "locator": "/sections/1/text" }
+    ],
+    "regression_detected": true,
+    "remaining_violation_ids": ["violation_sla_regression", "violation_residency_regression"]
+  },
+  "metrics": {
+    "terms_total": 5,
+    "findings_total": 6,
+    "evidence_backed_findings": 6,
+    "blocking_findings": 3,
+    "conditional_findings": 3,
+    "cross_domain_collisions": 3,
+    "packages_eligible": 1,
+    "obligations_total": 3,
+    "obligations_with_complete_metadata": 3,
+    "unapproved_terms_propagated": 2,
+    "checks_total": 3,
+    "checks_passed": 1,
+    "regressions_detected": 1
+  },
+  "unknowns": [],
+  "errors": []
+}

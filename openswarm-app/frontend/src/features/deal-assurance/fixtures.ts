@@ -1,5 +1,5 @@
-import analyzedJson from '../../../../../contracts/v1/examples/acme-analyzed.json';
-import verifiedJson from '../../../../../contracts/v1/examples/acme-verified.json';
+import analyzedJson from './fixtures/acme-analyzed.json';
+import verifiedJson from './fixtures/acme-verified.json';
 import type {
   AgentFindingEnvelope,
   DecisionRequest,
