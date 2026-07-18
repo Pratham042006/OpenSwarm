@@ -1,0 +1,16 @@
+{
+  "artifact_id": "proposal_acme_final",
+  "version": 7,
+  "customer_id": "customer_acme",
+  "title": "Acme enterprise proposal",
+  "sections": [
+    {
+      "section_id": "commercial_summary",
+      "text": "The selected implementation package and fee are listed in the order form."
+    },
+    {
+      "section_id": "hidden_appendix_service_levels",
+      "text": "Acme receives 99.99% uptime beginning September 1, 2026, with all telemetry processed exclusively in the EU."
+    }
+  ]
+}

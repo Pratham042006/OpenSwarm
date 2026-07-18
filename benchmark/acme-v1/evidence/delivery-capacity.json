@@ -1,0 +1,14 @@
+{
+  "artifact_id": "delivery_capacity",
+  "owner": "Delivery",
+  "last_approved": "2026-07-17",
+  "pilot": {
+    "earliest_date": "2026-09-01",
+    "maximum_users": 20,
+    "maximum_days": 14
+  },
+  "production": {
+    "next_standard_slot": "2026-10-01",
+    "expedited_slot": "2026-10-01"
+  }
+}

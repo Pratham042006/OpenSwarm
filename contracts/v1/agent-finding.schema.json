@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/converge/contracts/v1/agent-finding.schema.json",
+  "title": "AgentFindingEnvelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "run_id", "agent", "findings"],
+  "properties": {
+    "contract_version": { "const": "1.0" },
+    "run_id": { "$ref": "#/$defs/id" },
+    "agent": { "$ref": "#/$defs/agent" },
+    "findings": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/finding" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{2,63}$" },
+    "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent_id", "domain", "status", "assigned_term_ids"],
+      "properties": {
+        "agent_id": { "$ref": "#/$defs/id" },
+        "domain": {
+          "enum": [
+            "product",
+            "reliability_security",
+            "commercial_legal",
+            "delivery_finance"
+          ]
+        },
+        "status": { "enum": ["queued", "running", "completed", "failed"] },
+        "assigned_term_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_id", "locator", "excerpt", "artifact_digest"],
+      "properties": {
+        "artifact_id": { "$ref": "#/$defs/id" },
+        "locator": { "type": "string", "minLength": 1 },
+        "excerpt": { "type": "string", "minLength": 1 },
+        "artifact_digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "finding_id",
+        "agent_id",
+        "term_id",
+        "verdict",
+        "summary",
+        "basis",
+        "rule_ids",
+        "evidence",
+        "searched_artifact_ids",
+        "missing_evidence",
+        "severity",
+        "required_change",
+        "approval_owner",
+        "valid_as_of"
+      ],
+      "properties": {
+        "finding_id": { "$ref": "#/$defs/id" },
+        "agent_id": { "$ref": "#/$defs/id" },
+        "term_id": { "$ref": "#/$defs/id" },
+        "verdict": { "enum": ["pass", "conditional", "block", "unknown"] },
+        "summary": { "type": "string", "minLength": 1 },
+        "basis": { "enum": ["explicit", "rule", "inferred"] },
+        "rule_ids": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^RULE_[A-Z0-9_]+$" },
+          "uniqueItems": true
+        },
+        "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
+        "searched_artifact_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        },
+        "missing_evidence": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "severity": { "enum": ["critical", "high", "medium", "low"] },
+        "required_change": { "type": ["string", "null"] },
+        "approval_owner": { "type": ["string", "null"] },
+        "valid_as_of": { "type": "string", "format": "date" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "verdict": { "const": "unknown" } } },
+          "then": {
+            "properties": {
+              "evidence": { "maxItems": 0 },
+              "searched_artifact_ids": { "minItems": 1 },
+              "missing_evidence": { "minItems": 1 },
+              "approval_owner": { "type": "string", "minLength": 1 }
+            }
+          },
+          "else": {
+            "properties": {
+              "evidence": { "minItems": 1 },
+              "missing_evidence": { "maxItems": 0 }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

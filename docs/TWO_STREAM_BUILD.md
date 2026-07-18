@@ -1,389 +1,345 @@
-# Two-Laptop Build Plan
+# Two-laptop implementation plan
 
-## Principle
+## Rule zero: two clones, not one shared folder
 
-Two laptops should use two independent clones of the same GitHub repository. They must not edit a
-shared physical directory or sync source through Drive or Dropbox.
-
-After a short serial foundation phase:
-
-- **Stream A owns correctness:** scenario data, evidence extraction, rules, package generation,
-  obligations, mutation simulation, verification, and evaluation.
-- **Stream B owns the OpenSwarm experience:** real agent configuration, coordinator handoffs, the App
-  interface, approval UX, reset/recovery, and the demo.
-
-The only bridge is a versioned, schema-validated `RunBundle`.
-
-## Gate 0: serial work before the split
-
-Do not start both models from an empty repository. Complete and merge these items first.
-
-### 1. Runtime proof
-
-Against the exact installed OpenSwarm version, prove the smallest possible flow:
-
-1. Import and run a repository-backed App.
-2. Confirm `index.html`, `schema.json`, `meta.json`, and optional `backend.py` behavior.
-3. Confirm whether the App backend can import a sibling Python package.
-4. Run one agent against a scoped workspace and obtain structured JSON.
-5. Prove the supported handoff from agent/coordinator output into the App.
-6. Prove the human approval mechanism.
-7. Confirm whether external CDN assets work; essential visuals should not require them.
-8. Reset and rerun the spike.
-
-OpenSwarm's documentation confirms Apps and optional Python backends, but it does not prove that an
-App backend can orchestrate separate canvas agents. The product must not fake agent execution inside
-`backend.py`.
-
-### 2. Freeze the Acme scenario
-
-Create the proposal, domain evidence, three feasible packages, required obligations, forbidden
-terms, and the concurrent regression fixture. Freeze the exact expected result.
-
-### 3. Freeze contracts
-
-Create:
+Each laptop clones the same GitHub repository independently. Never use Drive, Dropbox, a network
+folder, or two processes editing one physical Git tree.
 
 ```text
-contracts/v1/
-├── decision-request.schema.json
-├── agent-finding.schema.json
-├── approval-request.schema.json
-├── run-bundle.schema.json
-└── examples/
-    ├── acme-analyzed.json
-    └── acme-verified.json
+main                         tested public baseline
+integration                  only branch that combines streams
+stream/truth-engine          Laptop A
+stream/openswarm-experience  Laptop B
 ```
 
-Both examples must validate in CI. Tag the merge commit `contract-v1`.
+Both streams branch from the same immutable `contract-v1` tag. Stream branches merge only into
+`integration`. Only a release-tested `integration` commit reaches `main`.
 
-### 4. Establish the skeleton
+## Serial Gate 0 before the split
 
-```text
-.
-├── contracts/                 # Integration owner; read-only to both streams
-├── promisegate_core/          # Stream A
-├── workspace/                 # Stream A
-├── scenarios/                 # Stream A
-├── tests/core/                # Stream A
-├── openswarm-app/
-│   ├── backend.py             # Stream A: public adapter only
-│   ├── index.html             # Stream B
-│   ├── app.js                 # Stream B
-│   ├── styles.css             # Stream B
-│   ├── schema.json            # Stream B, frozen input shape
-│   ├── meta.json              # Stream B
-│   └── SKILL.md               # Stream B
-├── agents/                    # Stream B
-├── skills/                    # Stream B
-├── templates/                 # Stream B
-├── tests/app/                 # Stream B
-├── tests/integration/         # Integration owner
-├── docs/demo/                 # Stream B
-├── docs/ownership.md          # Integration owner
-└── .github/                   # Integration owner
-```
+The integration owner must complete these before either stream starts:
 
-Root files, dependency configuration, CI, contracts, and shared formatting config are owned only by
-the integration owner after the split.
+1. run the installed OpenSwarm 1.5.8 spike in `docs/OPENSWARM_INTEGRATION.md`;
+2. create the native App workspace in App Builder and commit the generated scaffold;
+3. freeze `contracts/v1/**` and `benchmark/acme-v1/**`;
+4. validate golden analyzed and verified RunBundles;
+5. prove one specialist JSON -> Coordinator -> AppAgent -> App handoff;
+6. confirm package approval is human-only;
+7. tag the passing commit `contract-v1`;
+8. push `main`, `integration`, and the tag.
 
-## Public contract
+No parallel implementation begins before this gate. A wrong runtime or contract doubles work on both
+laptops.
 
-### Decision request
+## Ownership matrix
 
-```json
-{
-  "contract_version": "1.0",
-  "scenario_id": "acme-enterprise-commitment",
-  "proposal_text": "Offer Acme production SSO in six weeks...",
-  "structured_override": null
-}
-```
+| Path | Laptop A | Laptop B | Integration owner |
+|---|---:|---:|---:|
+| `converge_core/**` | write | read | review |
+| `tests/core/**` | write | read | review |
+| `scripts/run_acme.py` | write | read | review |
+| `openswarm-app/frontend/src/features/deal-assurance/**` | read | write | review |
+| `openswarm-app/frontend/src/pages/index.tsx` | read | write | review |
+| `agents/**`, `skills/**`, `templates/**` | read | write | review |
+| `tests/app/**`, `docs/demo/**` | read | write | review |
+| `contracts/**`, `benchmark/**` | read | read | write |
+| root config, CI, lockfiles | read | read | write |
+| OpenSwarm generated scaffold | read | read | write only if required |
+| `openswarm-app/backend/apps/deal_assurance/**` | read | read | write |
+| `tests/integration/**` | read | read | write |
 
-### RunBundle outline
+## Shared public boundary
 
-```json
-{
-  "contract_version": "1.0",
-  "run_id": "run_acme_001",
-  "phase": "awaiting_approval",
-  "proposal": {
-    "raw_text": "...",
-    "terms": []
-  },
-  "agents": [],
-  "findings": [],
-  "packages": [],
-  "selected_package_id": null,
-  "obligations": [],
-  "actions": [],
-  "metrics": {},
-  "verification": null,
-  "unknowns": [],
-  "errors": []
-}
-```
+The only runtime payload shared by both streams is `RunBundle` v1. Laptop B renders the golden
+examples without field remapping. Laptop A produces the same shape without UI imports.
 
-Valid phases:
-
-```text
-analyzing
-awaiting_approval
-approved
-executing
-verifying
-verified
-partially_verified
-failed
-```
-
-Every finding must include:
-
-```text
-finding_id
-agent_id
-term_id
-status: pass | conditional | block | unknown
-claim
-evidence_ref
-evidence_excerpt
-basis: explicit | rule | inferred
-severity
-required_change
-approval_owner
-```
-
-Every obligation must include:
-
-```text
-obligation_id
-approved_term_id
-title
-owner
-deadline
-source_finding_ids
-status
-```
-
-Rules:
-
-- IDs are stable and deterministic within a run.
-- Unknown is never converted to pass.
-- UI color, animation, and coordinates do not belong in engine output.
-- Hidden model reasoning does not belong in the contract.
-- Compatible changes are optional additions.
-- Breaking changes require `contracts/v2/`.
-- Both streams run schema conformance tests.
-
-### Public Python boundary
-
-The App adapter imports only an interface equivalent to:
+Laptop A public API:
 
 ```python
-def analyze(request: Mapping[str, object], run_directory: Path) -> dict[str, object]: ...
-
-def approve_and_execute(
-    run_id: str,
-    approval: Mapping[str, object],
+def analyze(
+    request: Mapping[str, object],
+    agent_findings: Sequence[Mapping[str, object]],
     run_directory: Path,
+) -> dict[str, object]: ...
+
+def recompute_frontier(
+    bundle: Mapping[str, object],
+    priority_locks: Sequence[Mapping[str, object]],
+) -> dict[str, object]: ...
+
+def approve_and_compile(
+    bundle: Mapping[str, object],
+    approvals: Sequence[Mapping[str, object]],
+    run_directory: Path,
+) -> dict[str, object]: ...
+
+def verify(
+    bundle: Mapping[str, object],
+    final_artifact_path: Path,
 ) -> dict[str, object]: ...
 ```
 
-Both functions return a schema-valid `RunBundle`. Stream B must never import internal classifiers,
-rules, fixture loaders, or mutation helpers.
+The integration adapter is the only App backend code that imports these functions.
 
-## Stream A: Truth Engine
+## Laptop A: Truth Engine
 
-### Owned paths
+### Mission
 
-```text
-promisegate_core/**
-workspace/**
-scenarios/**
-tests/core/**
-scripts/evaluate*
-openswarm-app/backend.py
-```
+Own correctness, evidence integrity, joint feasibility, digest approval, obligation compilation, and
+deterministic verification. No UI, model calls, OpenSwarm orchestration, or platform code.
 
-`contracts/**` is read-only.
-
-### Deliverables
-
-1. Realistic Acme proposal and separate domain evidence.
-2. Ground truth for supported, conditional, blocked, and unknown terms.
-3. Deterministic artifact loading and evidence references.
-4. Schema validation and normalization of agent findings.
-5. Rule-backed conflict evaluation.
-6. Three deterministic feasible packages assembled from validated findings.
-7. Obligation compilation with owners and deadlines.
-8. Approval enforcement and isolated simulated mutation.
-9. Read-only verification against declared invariants.
-10. Transparent metrics and a public API returning `RunBundle`.
-
-### Definition of done
-
-- The engine runs without OpenSwarm or a browser.
-- Every block and action cites evidence.
-- Inferred findings require review.
-- The selected package contains no mutually incompatible terms.
-- Unapproved terms cannot execute.
-- Every required obligation has an owner and deadline.
-- The concurrent proposal regression is detected.
-- The workspace resets deterministically.
-- Analyzed and verified outputs match the frozen contract.
-
-## Stream B: OpenSwarm Product Experience
-
-### Owned paths
+### Files
 
 ```text
-openswarm-app/index.html
-openswarm-app/app.js
-openswarm-app/styles.css
-openswarm-app/schema.json
-openswarm-app/meta.json
-openswarm-app/SKILL.md
-agents/**
-skills/**
-templates/**
-tests/app/**
-docs/demo/**
+converge_core/
+├── __init__.py
+├── errors.py
+├── contracts.py
+├── ids.py
+├── artifacts.py
+├── findings.py
+├── rules.py
+├── candidates.py
+├── frontier.py
+├── conflicts.py
+├── digests.py
+├── approvals.py
+├── manifests.py
+├── verification.py
+├── metrics.py
+└── service.py
+tests/core/
+├── test_artifacts.py
+├── test_findings.py
+├── test_rules.py
+├── test_candidates.py
+├── test_frontier.py
+├── test_conflicts.py
+├── test_approval_digest.py
+├── test_manifests.py
+├── test_verification.py
+└── test_service.py
+scripts/run_acme.py
 ```
 
-`contracts/**`, `promisegate_core/**`, `workspace/**`, `scenarios/**`, and
-`openswarm-app/backend.py` are read-only.
+### Work packages
 
-### Deliverables
+#### A1 — contracts and artifacts
 
-1. App UI built first against the two golden `RunBundle` fixtures.
-2. Proposed-promise and extracted-term view.
-3. Live term-by-domain preflight matrix with evidence drill-down.
-4. Feasible-package comparison and one clear approval action.
-5. Obligation and deterministic verification report.
-6. Four real domain-agent instructions with narrow scopes and output contracts.
-7. Coordinator instructions that validate and aggregate findings without inventing missing results.
-8. Human approval, reset, retry, and degraded/error states.
-9. OpenSwarm-native installation and demo instructions.
+- load canonical artifacts by ID;
+- verify SHA-256 and exact excerpt occurrence;
+- enforce agent evidence allowlists;
+- copy fixtures to an isolated run directory.
 
-### Definition of done
+Done when altered evidence and out-of-scope evidence fail.
 
-- The UI renders analyzed and verified golden fixtures without engine access.
-- Essential visuals work without a network or CDN.
-- The four domain agents run in parallel or via a supported coordinator/subagent pattern.
-- Agent findings validate against the frozen schema.
-- The UI cannot mark an action safe or mutate workspace data directly.
-- Missing output appears as unknown or error.
-- The real OpenSwarm runtime can run and reset the demo three times.
-- No Vercel, Render, separate API server, or other deployment is required.
+#### A2 — finding normalization
 
-## Git strategy
+- validate every specialist result;
+- distinguish pass, conditional, block, unknown, outside-scope, and missing output;
+- require evidence for all non-unknown findings;
+- retain required owner and validity date.
 
-### Branches
+Done when malformed output cannot reach rules.
+
+#### A3 — bounded rules and economics
+
+- implement the rule IDs in `docs/ACME_BENCHMARK.md`;
+- calculate $40,000 and $60,000 fees from cost/margin inputs;
+- never let LLM text determine numeric outcomes.
+
+Done when all rule mutation tests pass.
+
+#### A4 — conflict and frontier
+
+- enumerate bounded policy-mode candidate values;
+- reject incompatible combinations;
+- find a minimal unsatisfied core for locked impossible terms;
+- remove dominated packages using explicit date/cost/service dimensions;
+- deterministic ordering and stable IDs/digests.
+
+Done when target-date and pilot-budget mutations change output.
+
+#### A5 — approval and manifest
+
+- canonical package digest;
+- required-role completeness;
+- invalidate approvals after package change;
+- compile exact approved commitment manifest and obligation metadata.
+
+Done when missing role and digest mismatch block all compilation.
+
+#### A6 — verifier
+
+- check final proposal text against accepted/rejected/superseded terms;
+- verify obligation owner/deadline/check/trace;
+- detect the concurrent regression;
+- operate only on resulting artifacts.
+
+Done when the planted regression always blocks and a corrected artifact passes.
+
+## Laptop B: OpenSwarm experience
+
+### Mission
+
+Own the real visible swarm, native App bridge, human interaction, UI, runtime smoke tests, demo reset,
+and release presentation. Do not calculate authoritative feasibility or edit contracts.
+
+### Files
 
 ```text
-main
-integration
-stream/truth-engine
-stream/openswarm-experience
+openswarm-app/frontend/src/features/deal-assurance/
+├── api.ts
+├── bridge.ts
+├── types.ts
+├── store.ts
+├── selectors.ts
+├── components/
+│   ├── ProposalPanel.tsx
+│   ├── AgentStatusStrip.tsx
+│   ├── TermMatrix.tsx
+│   ├── EvidenceDrawer.tsx
+│   ├── ConflictCore.tsx
+│   ├── PriorityLocks.tsx
+│   ├── PackageFrontier.tsx
+│   ├── ApprovalPanel.tsx
+│   ├── ManifestPanel.tsx
+│   └── VerificationPanel.tsx
+└── __tests__/
+openswarm-app/frontend/src/pages/index.tsx
+agents/
+├── coordinator.md
+├── product.md
+├── reliability-security.md
+├── commercial-legal.md
+└── delivery-finance.md
+skills/deal-assurance/
+├── SKILL.md
+└── references/
+templates/
+├── acme-coordinator-task.md
+└── acme-specialist-task.md
+tests/app/
+docs/demo/
 ```
 
-Both stream branches start from the tagged `contract-v1` commit. Each laptop has its own clone.
+### Work packages
 
-### Ownership rules
+#### B1 — fixture-first UI
 
-1. No direct pushes to `main`.
-2. Only one integration owner merges into `integration`.
-3. Each model edits only its owned paths.
-4. No repository-wide cleanup, formatting, or file moves from stream branches.
-5. Dependency changes and contract changes are separate integration-owner commits.
-6. Commit small vertical slices and push frequently.
-7. Rebase or merge `integration` only at declared gates, not continuously during active edits.
-8. Use `CODEOWNERS` or `docs/ownership.md` to encode the boundary.
+- render both golden RunBundles;
+- exact proposal and terms remain visible;
+- all statuses have text/icon labels, not color alone;
+- evidence drawer handles long excerpts;
+- responsive single-screen pitch layout.
 
-## Parallel milestones
+Done when no backend or network is needed to demo golden states.
 
-### Milestone 1
+#### B2 — decision interaction
 
-Stream A:
+- human priority locks;
+- package frontier comparison;
+- no-feasible state;
+- selected package digest and approval roles;
+- approval control is absent from agent bridge.
 
-- workspace and ground truth;
-- loader and rules;
-- analyzed real `RunBundle`.
+Done when UI sends contract-valid lock/approval payloads.
 
-Stream B:
+#### B3 — App bridge
 
-- complete visual shell;
-- preflight matrix;
-- package and obligation screens using golden fixtures.
+- register synchronous safe controls;
+- compact `getState()`;
+- ingest validated bundles;
+- loading, missing-output, malformed-output, retry, reset, and backend-error states.
 
-### Integration Gate 1
+Done when AppAgent can ingest and inspect but cannot approve.
 
-Replace the analyzed fixture with Stream A output. Stream B should require no mapping rewrite. If it
-does, the contract was incomplete.
+#### B4 — genuine OpenSwarm roles
 
-### Milestone 2
+- Coordinator launches four read-only specialists;
+- each prompt includes evidence allowlist and AgentFinding contract;
+- Coordinator rejects malformed/missing output and never invents findings;
+- use native AppAgent handoff proved at Gate 0.
 
-Stream A:
+Done when four child cards and four distinct JSON outputs are visible.
 
-- approval enforcement;
-- simulated actions;
-- verifier and metrics;
-- verified `RunBundle`.
+#### B5 — demo reliability
 
-Stream B:
+- one-click Acme load;
+- offline critical rendering;
+- reset under five seconds;
+- backup golden-fixture path clearly labeled;
+- exact three-minute operator script.
 
-- agent scopes and prompts;
-- coordinator handoff;
-- approval round trip;
-- reset and error handling.
+Done when another teammate can run it without developer help.
 
-### Integration Gate 2
+## Integration owner
 
-Prove the native flow:
+Owns the highest-conflict seam:
 
 ```text
-Proposal input
-→ parallel OpenSwarm domain agents
-→ schema validation
-→ truth-engine package generation
-→ human approval
-→ isolated simulated actions
-→ deterministic verification
-→ final App report
+contracts/v1/**
+benchmark/acme-v1/**
+openswarm-app/backend/apps/deal_assurance/**
+tests/integration/**
+root configuration and lockfiles
+release-assets/**
 ```
 
-No manual copying between stages.
+The adapter exposes relative API routes such as:
 
-### Reliability Gate
+```text
+POST /api/deal-assurance/analyze
+POST /api/deal-assurance/frontier
+POST /api/deal-assurance/approve
+POST /api/deal-assurance/verify
+POST /api/deal-assurance/reset
+GET  /api/deal-assurance/runs/{run_id}
+```
 
-Run the complete demo three times from a clean reset:
+No stream edits this adapter independently.
 
-- same critical findings each time;
-- zero unapproved terms propagated;
-- concurrent regression caught;
-- invalid agent JSON fails visibly;
-- essential UI works offline;
-- total live flow fits the pitch window.
+## Merge gates
 
-## Scope deliberately excluded
+### Gate 1 — golden compatibility
 
-- live Salesforce, Stripe, Jira, Slack, or contract writes;
-- enterprise-wide indexing;
-- a universal ontology;
-- production authentication and tenancy;
-- generic rule-builder UI;
-- resumable distributed transactions;
-- model fine-tuning;
-- multiple full scenarios;
-- a separate hosted service;
-- decorative confidence and ROI scores.
+- Laptop A produces `acme-analyzed.json` shape.
+- Laptop B renders the frozen example without an adapter.
+- Both run contract validation.
 
-## Integration owner checklist
+### Gate 2 — frontier interaction
 
-- Freeze the product and scenario before code.
-- Prove the actual OpenSwarm runtime contract.
-- Freeze and tag `contract-v1`.
-- Create both stream branches from the same commit.
-- Enforce path ownership.
-- Merge only at Gate 1 and Gate 2.
-- Freeze features after the reliability gate and spend remaining time on pitch delivery.
+- date and budget mutations change Laptop A output;
+- Laptop B renders zero/one/multiple package states;
+- priority-lock payload round-trips without field translation.
+
+### Gate 3 — approval-bound manifest
+
+- UI sends package ID, digest, role, actor, and decision;
+- backend rejects missing role/digest mismatch;
+- canonical fixture stays byte-identical.
+
+### Gate 4 — native swarm
+
+- four actual specialists run;
+- Coordinator receives strict JSON without hand copy;
+- AppAgent ingests the bundle;
+- missing agent output is visible.
+
+### Gate 5 — final artifact proof
+
+- planted regression blocks;
+- corrected proposal passes;
+- full flow passes three times after reset;
+- clean `.swarm` import succeeds.
+
+## Daily sync rhythm
+
+1. Each stream rebases only at an agreed checkpoint, never mid-edit.
+2. Each laptop pushes its branch at least every completed work package.
+3. Integration owner runs contract validation before merging either branch.
+4. Merge Laptop A first at each gate, then Laptop B, then write the integration adapter change.
+5. Both laptops pull the new `integration` commit only after the gate passes.
+
+Never resolve a contract conflict by choosing one side. Stop and make a deliberate integration-owner
+contract decision.

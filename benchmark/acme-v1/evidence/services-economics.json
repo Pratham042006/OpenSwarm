@@ -1,0 +1,9 @@
+{
+  "artifact_id": "services_economics",
+  "owner": "Finance",
+  "last_approved": "2026-07-17",
+  "currency": "USD",
+  "standard_delivery_cost": 28000,
+  "expedited_delivery_cost": 42000,
+  "minimum_margin_bps": 3000
+}

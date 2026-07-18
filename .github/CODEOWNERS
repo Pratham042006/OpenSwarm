@@ -1,0 +1,15 @@
+# Replace handles once both GitHub collaborators are known.
+/contracts/ @Pratham042006
+/benchmark/ @Pratham042006
+/.github/ @Pratham042006
+/pyproject.toml @Pratham042006
+/openswarm-app/backend/ @Pratham042006
+/tests/integration/ @Pratham042006
+
+# Stream ownership is also enforced by branch discipline and AGENTS.md.
+/converge_core/ @Pratham042006
+/tests/core/ @Pratham042006
+/openswarm-app/frontend/ @Pratham042006
+/agents/ @Pratham042006
+/skills/ @Pratham042006
+/templates/ @Pratham042006

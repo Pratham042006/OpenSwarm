@@ -1,0 +1,11 @@
+{
+  "contract_version": "1.0",
+  "request_id": "request_acme_001",
+  "scenario_id": "acme-v1",
+  "customer_id": "customer_acme",
+  "proposal_artifact_id": "proposal_acme_draft",
+  "proposal_text": "Offer Acme production SSO, a 99.99% production uptime SLA, all processing exclusively in the EU, production go-live on September 1, 2026, and no implementation fee.",
+  "received_at": "2026-07-21T09:00:00+05:30",
+  "target_date": "2026-09-01",
+  "priority_locks": []
+}

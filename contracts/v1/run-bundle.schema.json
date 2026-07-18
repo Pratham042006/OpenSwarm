@@ -1,0 +1,573 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/converge/contracts/v1/run-bundle.schema.json",
+  "title": "RunBundle v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "run_id",
+    "scenario_id",
+    "phase",
+    "request",
+    "proposal",
+    "agents",
+    "findings",
+    "priority_locks",
+    "conflict_core",
+    "packages",
+    "selected_package_id",
+    "approvals",
+    "manifest",
+    "actions",
+    "verification",
+    "metrics",
+    "unknowns",
+    "errors"
+  ],
+  "properties": {
+    "contract_version": { "const": "1.0" },
+    "run_id": { "$ref": "#/$defs/id" },
+    "scenario_id": { "$ref": "#/$defs/id" },
+    "phase": {
+      "enum": [
+        "created",
+        "extracting",
+        "collecting_findings",
+        "compiling",
+        "awaiting_priorities",
+        "awaiting_approval",
+        "approved",
+        "compiling_manifest",
+        "verifying",
+        "verified",
+        "verification_failed",
+        "infeasible",
+        "failed"
+      ]
+    },
+    "request": { "$ref": "#/$defs/request" },
+    "proposal": { "$ref": "#/$defs/proposal" },
+    "agents": { "type": "array", "items": { "$ref": "#/$defs/agent" } },
+    "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+    "priority_locks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/priorityLock" },
+      "uniqueItems": true
+    },
+    "conflict_core": {
+      "anyOf": [{ "$ref": "#/$defs/conflictCore" }, { "type": "null" }]
+    },
+    "packages": { "type": "array", "items": { "$ref": "#/$defs/package" } },
+    "selected_package_id": {
+      "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }]
+    },
+    "approvals": { "type": "array", "items": { "$ref": "#/$defs/approval" } },
+    "manifest": { "anyOf": [{ "$ref": "#/$defs/manifest" }, { "type": "null" }] },
+    "actions": { "type": "array", "items": { "$ref": "#/$defs/action" } },
+    "verification": { "$ref": "#/$defs/verification" },
+    "metrics": { "$ref": "#/$defs/metrics" },
+    "unknowns": { "type": "array", "items": { "$ref": "#/$defs/issue" } },
+    "errors": { "type": "array", "items": { "$ref": "#/$defs/issue" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{2,63}$" },
+    "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_id",
+        "customer_id",
+        "proposal_artifact_id",
+        "proposal_text",
+        "received_at",
+        "target_date"
+      ],
+      "properties": {
+        "request_id": { "$ref": "#/$defs/id" },
+        "customer_id": { "$ref": "#/$defs/id" },
+        "proposal_artifact_id": { "$ref": "#/$defs/id" },
+        "proposal_text": { "type": "string", "minLength": 1 },
+        "received_at": { "type": "string", "format": "date-time" },
+        "target_date": { "type": "string", "format": "date" }
+      }
+    },
+    "proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["raw_text", "terms"],
+      "properties": {
+        "raw_text": { "type": "string", "minLength": 1 },
+        "terms": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/term" }
+        }
+      }
+    },
+    "term": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "term_id",
+        "kind",
+        "subject",
+        "operator",
+        "value",
+        "unit",
+        "effective_at",
+        "scope",
+        "source_span"
+      ],
+      "properties": {
+        "term_id": { "$ref": "#/$defs/id" },
+        "kind": { "enum": ["feature", "sla", "residency", "launch", "fee"] },
+        "subject": { "type": "string", "minLength": 1 },
+        "operator": { "enum": ["eq", "gte", "lte", "contains", "excludes"] },
+        "value": {},
+        "unit": { "type": ["string", "null"] },
+        "effective_at": { "type": ["string", "null"], "format": "date" },
+        "scope": { "type": "string", "minLength": 1 },
+        "source_span": { "type": "string", "minLength": 1 }
+      }
+    },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_id",
+        "domain",
+        "status",
+        "assigned_term_ids",
+        "finding_ids",
+        "error_id"
+      ],
+      "properties": {
+        "agent_id": { "$ref": "#/$defs/id" },
+        "domain": {
+          "enum": [
+            "product",
+            "reliability_security",
+            "commercial_legal",
+            "delivery_finance"
+          ]
+        },
+        "status": { "enum": ["queued", "running", "completed", "failed"] },
+        "assigned_term_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        },
+        "finding_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        },
+        "error_id": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_id", "locator", "excerpt", "artifact_digest"],
+      "properties": {
+        "artifact_id": { "$ref": "#/$defs/id" },
+        "locator": { "type": "string", "minLength": 1 },
+        "excerpt": { "type": "string", "minLength": 1 },
+        "artifact_digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "finding_id",
+        "agent_id",
+        "term_id",
+        "verdict",
+        "summary",
+        "basis",
+        "rule_ids",
+        "evidence",
+        "searched_artifact_ids",
+        "missing_evidence",
+        "severity",
+        "required_change",
+        "approval_owner",
+        "valid_as_of"
+      ],
+      "properties": {
+        "finding_id": { "$ref": "#/$defs/id" },
+        "agent_id": { "$ref": "#/$defs/id" },
+        "term_id": { "$ref": "#/$defs/id" },
+        "verdict": { "enum": ["pass", "conditional", "block", "unknown"] },
+        "summary": { "type": "string", "minLength": 1 },
+        "basis": { "enum": ["explicit", "rule", "inferred"] },
+        "rule_ids": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^RULE_[A-Z0-9_]+$" },
+          "uniqueItems": true
+        },
+        "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
+        "searched_artifact_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        },
+        "missing_evidence": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "severity": { "enum": ["critical", "high", "medium", "low"] },
+        "required_change": { "type": ["string", "null"] },
+        "approval_owner": { "type": ["string", "null"] },
+        "valid_as_of": { "type": "string", "format": "date" }
+      }
+    },
+    "priorityLock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["term_id", "mode", "required_value"],
+      "properties": {
+        "term_id": { "$ref": "#/$defs/id" },
+        "mode": { "enum": ["hard", "prefer"] },
+        "required_value": {}
+      }
+    },
+    "conflictCore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["term_ids", "rule_ids", "summary", "minimum_relaxations"],
+      "properties": {
+        "term_ids": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        },
+        "rule_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^RULE_[A-Z0-9_]+$" },
+          "uniqueItems": true
+        },
+        "summary": { "type": "string", "minLength": 1 },
+        "minimum_relaxations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "termResolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "term_id",
+        "disposition",
+        "committed_value",
+        "effective_at",
+        "explanation",
+        "source_finding_ids"
+      ],
+      "properties": {
+        "term_id": { "$ref": "#/$defs/id" },
+        "disposition": { "enum": ["accepted", "modified", "deferred", "rejected"] },
+        "committed_value": {},
+        "effective_at": { "type": ["string", "null"], "format": "date" },
+        "explanation": { "type": "string", "minLength": 1 },
+        "source_finding_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "economics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["currency", "customer_fee", "delivery_cost", "margin_bps"],
+      "properties": {
+        "currency": { "const": "USD" },
+        "customer_fee": { "type": "integer", "minimum": 0 },
+        "delivery_cost": { "type": "integer", "minimum": 0 },
+        "margin_bps": { "type": "integer", "minimum": 0, "maximum": 10000 }
+      }
+    },
+    "obligationPreview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "owner_role", "deadline", "acceptance_check", "source_term_ids"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "owner_role": { "type": "string", "minLength": 1 },
+        "deadline": { "type": "string", "format": "date" },
+        "acceptance_check": { "type": "string", "minLength": 1 },
+        "source_term_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "package_id",
+        "name",
+        "description",
+        "term_resolutions",
+        "required_approval_roles",
+        "economics",
+        "obligation_previews",
+        "policy_check_ids",
+        "objective_vector",
+        "package_digest",
+        "eligible",
+        "ineligibility_reasons"
+      ],
+      "properties": {
+        "package_id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "term_resolutions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/termResolution" }
+        },
+        "required_approval_roles": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "economics": { "$ref": "#/$defs/economics" },
+        "obligation_previews": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/obligationPreview" }
+        },
+        "policy_check_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^RULE_[A-Z0-9_]+$" },
+          "uniqueItems": true
+        },
+        "objective_vector": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["production_delay_days", "customer_fee", "sla_bps"],
+          "properties": {
+            "production_delay_days": { "type": "integer", "minimum": 0 },
+            "customer_fee": { "type": "integer", "minimum": 0 },
+            "sla_bps": { "type": "integer", "minimum": 0, "maximum": 10000 }
+          }
+        },
+        "package_digest": { "$ref": "#/$defs/digest" },
+        "eligible": { "type": "boolean" },
+        "ineligibility_reasons": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approval_id",
+        "package_id",
+        "package_digest",
+        "role",
+        "actor",
+        "decision",
+        "decided_at",
+        "note"
+      ],
+      "properties": {
+        "approval_id": { "$ref": "#/$defs/id" },
+        "package_id": { "$ref": "#/$defs/id" },
+        "package_digest": { "$ref": "#/$defs/digest" },
+        "role": { "type": "string", "minLength": 1 },
+        "actor": { "type": "string", "minLength": 1 },
+        "decision": { "enum": ["approved", "rejected"] },
+        "decided_at": { "type": "string", "format": "date-time" },
+        "note": { "type": "string" }
+      }
+    },
+    "obligation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "obligation_id",
+        "package_id",
+        "title",
+        "owner_role",
+        "deadline",
+        "acceptance_check",
+        "source_term_ids",
+        "source_finding_ids",
+        "target_system",
+        "status"
+      ],
+      "properties": {
+        "obligation_id": { "$ref": "#/$defs/id" },
+        "package_id": { "$ref": "#/$defs/id" },
+        "title": { "type": "string", "minLength": 1 },
+        "owner_role": { "type": "string", "minLength": 1 },
+        "deadline": { "type": "string", "format": "date" },
+        "acceptance_check": { "type": "string", "minLength": 1 },
+        "source_term_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        },
+        "source_finding_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        },
+        "target_system": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["open", "completed", "blocked"] }
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manifest_id", "package_id", "package_digest", "obligations"],
+      "properties": {
+        "manifest_id": { "$ref": "#/$defs/id" },
+        "package_id": { "$ref": "#/$defs/id" },
+        "package_digest": { "$ref": "#/$defs/digest" },
+        "obligations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/obligation" }
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action_id",
+        "kind",
+        "target_artifact_id",
+        "status",
+        "before_digest",
+        "after_digest",
+        "package_id",
+        "source_term_ids",
+        "approval_ids"
+      ],
+      "properties": {
+        "action_id": { "$ref": "#/$defs/id" },
+        "kind": { "enum": ["prepare_proposal", "prepare_manifest", "simulate_export"] },
+        "target_artifact_id": { "$ref": "#/$defs/id" },
+        "status": { "enum": ["proposed", "applied", "blocked", "failed"] },
+        "before_digest": { "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+        "after_digest": { "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+        "package_id": { "$ref": "#/$defs/id" },
+        "source_term_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        },
+        "approval_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "verificationCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["check_id", "rule_id", "subject_ref", "status", "message", "artifact_id", "locator"],
+      "properties": {
+        "check_id": { "$ref": "#/$defs/id" },
+        "rule_id": { "type": "string", "pattern": "^RULE_[A-Z0-9_]+$" },
+        "subject_ref": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["pass", "fail"] },
+        "message": { "type": "string", "minLength": 1 },
+        "artifact_id": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "locator": { "type": ["string", "null"] }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "package_digest_checked",
+        "checks",
+        "regression_detected",
+        "remaining_violation_ids"
+      ],
+      "properties": {
+        "status": { "enum": ["not_run", "passed", "failed"] },
+        "package_digest_checked": { "type": "boolean" },
+        "checks": { "type": "array", "items": { "$ref": "#/$defs/verificationCheck" } },
+        "regression_detected": { "type": "boolean" },
+        "remaining_violation_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "terms_total",
+        "findings_total",
+        "evidence_backed_findings",
+        "blocking_findings",
+        "conditional_findings",
+        "cross_domain_collisions",
+        "packages_eligible",
+        "obligations_total",
+        "obligations_with_complete_metadata",
+        "unapproved_terms_propagated",
+        "checks_total",
+        "checks_passed",
+        "regressions_detected"
+      ],
+      "properties": {
+        "terms_total": { "type": "integer", "minimum": 0 },
+        "findings_total": { "type": "integer", "minimum": 0 },
+        "evidence_backed_findings": { "type": "integer", "minimum": 0 },
+        "blocking_findings": { "type": "integer", "minimum": 0 },
+        "conditional_findings": { "type": "integer", "minimum": 0 },
+        "cross_domain_collisions": { "type": "integer", "minimum": 0 },
+        "packages_eligible": { "type": "integer", "minimum": 0 },
+        "obligations_total": { "type": "integer", "minimum": 0 },
+        "obligations_with_complete_metadata": { "type": "integer", "minimum": 0 },
+        "unapproved_terms_propagated": { "type": "integer", "minimum": 0 },
+        "checks_total": { "type": "integer", "minimum": 0 },
+        "checks_passed": { "type": "integer", "minimum": 0 },
+        "regressions_detected": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["issue_id", "code", "message", "subject_ref"],
+      "properties": {
+        "issue_id": { "$ref": "#/$defs/id" },
+        "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]+$" },
+        "message": { "type": "string", "minLength": 1 },
+        "subject_ref": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "artifact_id": "pilot_budget",
+  "owner": "VP Sales",
+  "last_approved": "2026-07-18",
+  "currency": "USD",
+  "remaining_budget": 10000,
+  "capped_pilot_cost": 8000,
+  "approval_role": "VP Sales"
+}

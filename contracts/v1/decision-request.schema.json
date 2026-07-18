@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/converge/contracts/v1/decision-request.schema.json",
+  "title": "DecisionRequest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "request_id",
+    "scenario_id",
+    "customer_id",
+    "proposal_artifact_id",
+    "proposal_text",
+    "received_at",
+    "target_date",
+    "priority_locks"
+  ],
+  "properties": {
+    "contract_version": { "const": "1.0" },
+    "request_id": { "$ref": "#/$defs/id" },
+    "scenario_id": { "$ref": "#/$defs/id" },
+    "customer_id": { "$ref": "#/$defs/id" },
+    "proposal_artifact_id": { "$ref": "#/$defs/id" },
+    "proposal_text": { "type": "string", "minLength": 1 },
+    "received_at": { "type": "string", "format": "date-time" },
+    "target_date": { "type": "string", "format": "date" },
+    "priority_locks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/priorityLock" },
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{2,63}$" },
+    "priorityLock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["term_id", "mode", "required_value"],
+      "properties": {
+        "term_id": { "$ref": "#/$defs/id" },
+        "mode": { "enum": ["hard", "prefer"] },
+        "required_value": {}
+      }
+    }
+  }
+}

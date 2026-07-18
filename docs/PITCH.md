@@ -1,146 +1,164 @@
-# PromiseGate Pitch and Demo Script
+# Three-minute pitch and demo
+
+Use the descriptive category in the pitch until a public name clears a dedicated search.
 
 ## Core language
 
-**Tagline:** Promise only what you can deliver.
+**Tagline:** Test the whole deal before you send it.
 
-**One sentence:** Before a custom promise reaches a customer, PromiseGate asks every team that must
-deliver it.
+**Category:** Acceptance testing for non-standard enterprise offers.
 
-**Category:** Commitment assurance for B2B teams.
+**One sentence:** We use a swarm to determine whether the exact customer promise bundle is jointly
+deliverable, negotiate the nearest feasible alternatives, and prove the final document contains
+only the human-approved terms.
 
-**Positioning:** Context systems help agents know the company. PromiseGate tests whether a proposed
-promise is actually supportable and turns the approved answer into owned delivery work.
+**Positioning:** CPQ checks what you sell. CLM checks what you sign. Specialist tools validate their
+own domains. We test whether the whole non-standard deal can actually be delivered as written.
 
-## Three-minute pitch
+## Pitch script
 
-### 0:00–0:20 — Hook
+### 0:00–0:18 — Hook
 
-> The most expensive sentence in a startup is: "Yes, we can deliver that." A sales rep promises SSO,
-> 99.99% uptime, EU-only data, and a six-week launch. Product, Security, Reliability, and Delivery
-> learn about it after the customer does.
+> SSO exists. A 99.99% SLA exists. EU deployment exists. A six-week launch is possible. Fees can be
+> waived. Every sentence is true—and the deal is still impossible.
 
-### 0:20–0:38 — Problem
+### 0:18–0:37 — Problem
 
-> The evidence needed to validate that promise exists, but it is scattered across roadmaps,
-> policies, contracts, capacity plans, and team knowledge. AI now helps teams generate proposals
-> faster, but internal feasibility review has not become faster with it.
+> Enterprise offers combine Product, Reliability, Security, Legal, Finance, and Delivery promises.
+> Each team checks its own slice, but customers buy the conjunction. A deal can pass every local
+> check and fail as a whole, and teams often discover that after it has been sent or signed.
 
-### 0:38–0:52 — Product
+### 0:37–0:52 — Product
 
-> PromiseGate is a commitment preflight built on OpenSwarm. Before a non-standard term reaches a
-> customer, specialist agents independently test it, expose conflicts with evidence, and compile an
-> approved alternative into owned obligations.
+> We built a pre-signature acceptance test on OpenSwarm. Four independently scoped specialists
+> inspect authoritative evidence in parallel. Deterministic rules find the smallest cross-domain
+> conflict and calculate the nearest packages the company can actually support.
 
-### 0:52–2:03 — Live demonstration
+### 0:52–2:08 — Live demonstration
 
-1. Enter or speak the Acme proposal.
-2. Launch the Product, Reliability/Security, Commercial/Legal, and Delivery/Finance agents in
-   parallel on the OpenSwarm canvas.
-3. Show the preflight matrix filling in as each agent returns evidence.
-4. Reveal that four of the five terms are blocked or conditional for different reasons.
-5. Show three feasible packages.
-6. Approve the recommended package.
-7. Show proposal edits, contract terms, the CRM commitment record, owners, and deadlines.
-8. Run the read-only verifier.
-9. Let it catch a concurrent template regression that reintroduced one rejected term.
-10. Resolve the regression and rerun the checks.
+1. Load the Acme proposal asking for production SSO, 99.99%, EU-only processing, September 1
+   production, and no implementation fee.
+2. Launch Product, Reliability/Security, Commercial/Legal, and Delivery/Finance specialists.
+3. Let the term-by-domain matrix fill with exact evidence.
+4. Reveal the important result: each capability exists, but the complete bundle is infeasible.
+5. Show the minimal conflict: Sep 1 production conflicts with both the dedicated reliability tier
+   and full EU-only availability on Oct 1.
+6. Lock “Sep 1” and “EU-only” as non-negotiable. Show **no feasible production package**.
+7. Change Sep 1 from production to a capped pilot. Show the frontier recompute into bounded
+   alternatives with real fee and approval calculations.
+8. Select a package as a human. Show its digest and required roles.
+9. Compile the approved commitment manifest and owner-assigned obligations.
+10. Run the blind verifier. It catches a hidden appendix that reintroduced “99.99% from Sep 1” and
+    “all telemetry exclusively in the EU,” then blocks ready-to-send.
 
-### 2:03–2:25 — Measured result
+### 2:08–2:28 — Result
 
-> In this run, PromiseGate evaluated five proposed terms, found four unsupported or conditional
-> commitments with source evidence, generated three feasible packages, assigned every approved
-> obligation, and stopped one rejected term from reaching the final proposal.
+> The prototype did not produce a risk score. It proved the requested bundle was infeasible,
+> identified the minimum relaxation, generated only supported alternatives, bound approval to the
+> exact selected terms, and blocked an unapproved claim before export.
 
-Use the exact measured numbers produced by the final scenario. Change this line if the fixtures
-change.
+Use only the exact counts shown by the final benchmark run.
 
-### 2:25–2:42 — Why a swarm
+### 2:28–2:44 — Why OpenSwarm
 
-> One model can summarize a deal. It should not simultaneously represent Product, certify Security,
-> approve a non-standard SLA, defend margin, and verify its own work. These agents have different
-> evidence, different permissions, and real veto power. OpenSwarm makes that disagreement and the
-> human decision visible.
+> One model should not impersonate Product, certify Security, approve margin, and verify its own
+> work. OpenSwarm lets each authority investigate separately, makes the disagreement visible, and
+> keeps the consequential package decision with the human.
 
-### 2:42–3:00 — Buyer and close
+### 2:44–3:00 — Buyer and close
 
-> We start with founders, Sales Engineering, and Deal Desk teams selling customized B2B software.
-> Customer commitments are the first wedge; the same change-assurance engine can later handle
-> pricing, product, and policy changes. PromiseGate: promise only what you can deliver.
+> We start with founders, Sales Engineering, and Deal Desk teams selling non-standard B2B software.
+> Their existing systems remain the source of evidence and execution. We add the missing test before
+> the offer leaves the company. Before an enterprise offer reaches a customer, test it like
+> software.
 
-## Demo screen hierarchy
+## Five-second screen hierarchy
 
-The custom OpenSwarm App should prioritize four views:
+1. Exact customer wording and five atomic commitments.
+2. Live domain matrix with textual pass/conditional/block/unknown states.
+3. “Requested bundle: infeasible” plus the minimal conflict core.
+4. Priority locks and recomputed feasible frontier.
+5. Exact package digest, approval roles, and final-artifact proof.
 
-1. **Proposed promise** — one sentence and five extracted terms.
-2. **Live preflight matrix** — terms as rows, domain agents as columns, with evidence on click.
-3. **Feasible packages** — clear trade-offs and one approval action.
-4. **Obligation and verification report** — owner, deadline, evidence, and pass/fail checks.
+The OpenSwarm canvas shows the swarm. The App shows the decision. Do not build a second canvas or a
+generic graph as the primary UI.
 
-Do not make a generic dependency graph the primary screen. The OpenSwarm canvas already visualizes
-the swarm; the App should visualize the decision.
+## Killer interaction
+
+The judge should be able to choose one of these live:
+
+- “September 1 must be production.” Result: no feasible package under 99.99% + EU-only.
+- “September 1 may be a pilot.” Result: accelerated/no-fee pilot alternatives appear.
+- “No customer fee is mandatory.” Result: only the capped pilot remains while budget is sufficient.
+- Reduce pilot budget to $7,000. Result: the no-fee pilot disappears.
+
+This proves the output is rule-derived, not a prewritten three-card response.
 
 ## Judge Q&A
 
-### Isn't this Glean, Atlassian, or another knowledge graph?
+### Isn't this CPQ or Salesforce?
 
-> Those systems provide connected context. PromiseGate consumes bounded context to evaluate one
-> proposed customer commitment, resolve incompatible constraints, and compile the approved result
-> into delivery obligations. We are not replacing the context layer.
+> Salesforce is strong at product configuration, pricing, quote-to-cash, contracts, and fulfillment.
+> We do not rebuild those. Our input is exact non-standard customer wording; our test intersects
+> product readiness, reliability architecture, residency, delivery capacity, and economics before
+> those terms become an authorized offer.
 
-### Isn't this Salesforce, CPQ, or DealHub?
+### Isn't this CLM or obligation management?
 
-> Those platforms are strong at product configuration, pricing, quoting, contracts, and
-> quote-to-cash. Our prototype focuses on the cross-functional feasibility question that also needs
-> product readiness, reliability, security architecture, delivery capacity, and margin evidence.
-> In production, PromiseGate could sit before or inside those workflows.
+> CLM reviews and manages contracts, and products such as Icertis already extract and track
+> obligations. We sit before signature. We export one approved commitment manifest and use it to
+> verify the final artifact; lifecycle tracking stays in CLM/PSA systems.
+
+### Isn't this an RFP or presales assistant?
+
+> Those tools retrieve approved answers and surface product gaps. Our defining output is not an
+> answer or risk flag: it is a joint satisfiability result, a minimal conflicting term set, and a
+> human-selectable frontier of supported counter-offers.
 
 ### Couldn't one LLM do this?
 
-> One LLM can generate an answer, but it should not own every domain, approve its own exception, and
-> verify itself. Our agents have separate evidence scopes and veto responsibilities, then hand off
-> schema-valid findings to a human-controlled resolver.
+> An LLM can summarize the evidence, but it should not own all authorities or certify its own
+> output. The agents provide scoped findings; deterministic rules decide feasibility and integrity;
+> the human authorizes the package.
 
-### How do you know the agents are right?
+### Are agents truly independent?
 
-> Every finding cites evidence and is classified as explicit, rule-backed, or inferred. Inferred
-> conclusions require review. After approval, deterministic checks verify required owners,
-> deadlines, approved terms, forbidden mutations, and unresolved contradictions across the scoped
-> workspace.
+> They are independently scoped, not magically independent. Each reads a different artifact
+> allowlist and can return findings only within that domain. The coordinator sees structured
+> outputs; the specialists do not read ground truth or the final packages.
 
-### Do you discover every consequence?
+### How do you know evidence is real?
 
-> No system can prove that over information it cannot access. We report coverage across the
-> connected scope, make unknowns visible, and never convert missing evidence into a pass.
+> Every non-unknown finding includes an artifact digest and exact excerpt. The engine verifies that
+> the excerpt occurs in the artifact covered by that digest. Missing evidence stays unknown.
 
-### Are the integrations live?
+### What happens if nothing is feasible?
 
-> The agents genuinely inspect the supplied workspace and produce validated results. The external
-> CRM, contract, and task updates are simulated connectors in this MVP and are labeled as such.
+> The product says no. It shows the smallest locked set that conflicts and the minimum relaxation
+> needed. It never turns missing evidence or an impossible bundle into a green package.
+
+### Are integrations live?
+
+> Four actual OpenSwarm specialists inspect the supplied workspace and the App/approval flow is
+> native. CRM, contract, and task outputs are simulated connectors in this MVP and labeled as such.
+
+### What is the business wedge?
+
+> The trigger is a non-standard enterprise offer before it is sent. The first users are founders,
+> Sales Engineering, Deal Desk, and RevOps teams that do not have a fully integrated revenue stack.
 
 ### What is defensible?
 
-> Not the prompts. A defensible product could accumulate organization-specific constraint graphs,
-> approved policy packs, fulfillment outcomes, reusable commitment tests, and integration-specific
-> action semantics. That is the direction, not a moat we claim to have built today.
+> The prototype's moat is not its prompts. A product can accumulate organization-specific
+> constraints, concession histories, approval policies, realized delivery outcomes, and exact
+> integration semantics. Today we claim only the working mechanism.
 
-### Who pays?
+## Claims forbidden on stage
 
-> Initially, founders, Sales Engineering, Deal Desk, and RevOps teams at B2B software companies that
-> sell customized enterprise deals without a fully integrated enterprise revenue stack.
-
-### Why OpenSwarm?
-
-> The work is genuinely parallel and cross-functional. OpenSwarm gives each domain agent an isolated
-> scope, shows all investigations at once, preserves human authority at the approval point, and lets
-> us package the result as a reusable App and skill.
-
-## Claims to avoid on stage
-
-- "Nobody has solved this."
-- "We invented organizational state."
-- "We found the complete blast radius."
-- "We proved the whole company converged."
-- "Our verifier guarantees truth."
-- "All integrations are live."
-- Unsupported market size, accuracy, ROI, or judge-preference claims.
+- “Nobody does this” or “the first.”
+- PromiseGate, Promise Alignment, Promise Drift, or “one current reality.”
+- Guaranteed delivery, legal approval, or security certification.
+- Complete coverage over systems the prototype cannot access.
+- AI consensus as proof.
+- Live CRM/CLM writes when they are simulated.
+- Accuracy, ROI, revenue, or savings numbers not measured by the prototype.

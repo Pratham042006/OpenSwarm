@@ -1,0 +1,75 @@
+{
+  "contract_version": "1.0",
+  "scenario_id": "acme-v1",
+  "artifacts": [
+    {
+      "artifact_id": "proposal_acme_draft",
+      "path": "request.json",
+      "artifact_type": "proposal",
+      "owner": "Sales",
+      "sha256": "c098d4678a6e297e817704bec8c34038c8952c7e69f2b44751ac731cd5179e9a"
+    },
+    {
+      "artifact_id": "product_roadmap_sso",
+      "path": "evidence/product-roadmap.md",
+      "artifact_type": "product_roadmap",
+      "owner": "Product",
+      "sha256": "58411734f2cc4211be1e2d076cf2f5a80b50be262d4619a703f81d7efe1bbbe2"
+    },
+    {
+      "artifact_id": "reliability_policy",
+      "path": "evidence/reliability-policy.md",
+      "artifact_type": "reliability_policy",
+      "owner": "Reliability",
+      "sha256": "810e0823787d02a94fc540f290a8a9590a29a04f0fda42afc23ed953b582a478"
+    },
+    {
+      "artifact_id": "residency_architecture",
+      "path": "evidence/residency-architecture.md",
+      "artifact_type": "security_architecture",
+      "owner": "Security",
+      "sha256": "6fe27dbc5769c838a593b3165196f9776349aec71c21fca2947f25e824db918f"
+    },
+    {
+      "artifact_id": "commercial_terms_policy",
+      "path": "evidence/commercial-terms-policy.md",
+      "artifact_type": "commercial_policy",
+      "owner": "Deal Desk",
+      "sha256": "e7cd79c7b576c33905b2a080842ce2f338c6488cbc6684cefadb1f8735a195c0"
+    },
+    {
+      "artifact_id": "delivery_capacity",
+      "path": "evidence/delivery-capacity.json",
+      "artifact_type": "capacity_plan",
+      "owner": "Delivery",
+      "sha256": "e437bf1b734b2806ea33f4b1caefe726b3d2b782f18cdf5d54a2e17a90bea4a2"
+    },
+    {
+      "artifact_id": "services_economics",
+      "path": "evidence/services-economics.json",
+      "artifact_type": "finance_policy",
+      "owner": "Finance",
+      "sha256": "463607af729414812d66169b20d8c94e6e46fb268ffd74f556886e11f478bf88"
+    },
+    {
+      "artifact_id": "pilot_budget",
+      "path": "evidence/pilot-budget.json",
+      "artifact_type": "budget",
+      "owner": "VP Sales",
+      "sha256": "2f8032f31bf06ecb20b51deea6395e6b0d3d8d98c8811f79f1ebeb3d6848e86b"
+    },
+    {
+      "artifact_id": "proposal_acme_final",
+      "path": "regression/proposal-template.json",
+      "artifact_type": "proposal",
+      "owner": "Sales",
+      "sha256": "4d4604be7595598cc897e4cc9706385df6b785a7d7e09fa842b9233c1b5df2db"
+    }
+  ],
+  "agent_scopes": {
+    "agent_product": ["product_roadmap_sso"],
+    "agent_reliability_security": ["reliability_policy", "residency_architecture"],
+    "agent_commercial_legal": ["commercial_terms_policy"],
+    "agent_delivery_finance": ["delivery_capacity", "services_economics", "pilot_budget"]
+  }
+}

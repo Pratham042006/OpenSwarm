@@ -1,0 +1,47 @@
+{
+  "scenario_id": "acme-v1",
+  "agent_visible": false,
+  "expected_term_ids": [
+    "term_sso",
+    "term_sla",
+    "term_residency",
+    "term_launch",
+    "term_fee"
+  ],
+  "critical_rule_ids": [
+    "RULE_FEATURE_GA",
+    "RULE_BETA_LABEL",
+    "RULE_SLA_TIER",
+    "RULE_SLA_EFFECTIVE_DATE",
+    "RULE_RESIDENCY",
+    "RULE_DELIVERY_SLOT",
+    "RULE_SERVICE_MARGIN",
+    "RULE_NO_FEE_PILOT",
+    "RULE_APPROVAL_COMPLETENESS",
+    "RULE_APPROVAL_DIGEST",
+    "RULE_OBLIGATION_METADATA",
+    "RULE_FORBIDDEN_PROPAGATION",
+    "RULE_EVIDENCE_INTEGRITY",
+    "RULE_SCOPE_ENFORCEMENT"
+  ],
+  "required_minimal_conflict": [
+    "term_launch",
+    "term_sla",
+    "term_residency"
+  ],
+  "expected_package_ids": [
+    "pkg_standard",
+    "pkg_accelerated",
+    "pkg_no_fee_pilot"
+  ],
+  "expected_standard_fee": 40000,
+  "expected_expedited_fee": 60000,
+  "sensitivity": {
+    "pilot_budget_7000_ineligible": ["pkg_no_fee_pilot"],
+    "locked_impossible_terms": ["term_launch", "term_sla", "term_residency"]
+  },
+  "forbidden_final_fragments": [
+    "99.99% uptime beginning September 1, 2026",
+    "all telemetry processed exclusively in the EU"
+  ]
+}
