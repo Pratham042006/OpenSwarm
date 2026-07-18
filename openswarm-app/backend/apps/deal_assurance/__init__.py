@@ -1,0 +1,1 @@
+"""Deal-assurance FastAPI adapter."""

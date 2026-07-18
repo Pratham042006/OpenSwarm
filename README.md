@@ -90,10 +90,31 @@ Start with [docs/TWO_STREAM_BUILD.md](docs/TWO_STREAM_BUILD.md) and
 
 ## Current status
 
-This revision is the **design, benchmark, contract, and parallel-build baseline**. It deliberately
-does not contain a fake agent runtime or hardcoded product demo. Gate 0 must first prove the actual
-installed OpenSwarm 1.5.8 App and agent handoff behavior. Implementation streams begin only after
-the contracts and golden fixtures pass validation.
+This revision contains a **runnable local MVP**: the deterministic truth engine, scoped specialist
+definitions, OpenSwarm App UI, backend adapter, digest-bound approval flow, commitment-manifest
+compiler, and blind final-artifact verifier. The App starts with a visibly labeled golden fixture;
+“Run analysis” switches it to a live backend result.
+
+Native clean-instance `.swarm` import/export and live AppAgent handoff remain release gates. Until
+those are proven, treat the current build as a local MVP rather than a published OpenSwarm release.
+
+## Run the MVP
+
+From the repository root, start the backend and frontend in separate terminals (replace the ports
+if either is already occupied):
+
+```bash
+cd openswarm-app
+BACKEND_PORT=54291 bash backend/run.sh
+```
+
+```bash
+cd openswarm-app/frontend
+BACKEND_PORT=54291 FRONTEND_PORT=54281 npm run dev
+```
+
+Then open `http://127.0.0.1:54281/`. The first backend start creates its virtual environment and
+installs the declared dependencies; App Builder supplies the frontend dependency runtime.
 
 ## Local validation
 
