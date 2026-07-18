@@ -98,23 +98,35 @@ compiler, and blind final-artifact verifier. The App starts with a visibly label
 Native clean-instance `.swarm` import/export and live AppAgent handoff remain release gates. Until
 those are proven, treat the current build as a local MVP rather than a published OpenSwarm release.
 
-## Run the MVP
+## Deploy from Git with OpenSwarm
 
-From the repository root, start the backend and frontend in separate terminals (replace the ports
-if either is already occupied):
+Use the complete `integration` branch checkout. The `openswarm-app/` backend resolves the truth
+engine, contracts, and benchmark fixtures from the repository root, so importing only that folder
+will produce an incomplete deployment.
 
 ```bash
-cd openswarm-app
-BACKEND_PORT=54291 bash backend/run.sh
+git clone --branch integration --single-branch \
+  https://github.com/Pratham042006/OpenSwarm.git
+cd OpenSwarm
 ```
 
+In OpenSwarm App Builder, open `openswarm-app/` from inside that checkout as an existing App
+workspace. Keep the rest of the repository beside it. OpenSwarm supplies its bundled Node and
+Python runtimes, while the checked-in `run.sh` scripts install the declared dependencies and start
+both services.
+
+## Run the MVP
+
+From the repository root, start the complete workspace with one command (replace the ports if
+either is already occupied):
+
 ```bash
-cd openswarm-app/frontend
-BACKEND_PORT=54291 FRONTEND_PORT=54281 npm run dev
+BACKEND_PORT=54291 FRONTEND_PORT=54281 bash openswarm-app/run.sh
 ```
 
 Then open `http://127.0.0.1:54281/`. The first backend start creates its virtual environment and
-installs the declared dependencies; App Builder supplies the frontend dependency runtime.
+installs the declared dependencies; the frontend runner installs its declared packages when a
+bundled OpenSwarm dependency cache is not already available.
 
 ## Local validation
 
